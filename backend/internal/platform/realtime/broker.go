@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"sync"
 	"time"
 )
@@ -64,6 +65,14 @@ func (b *Broker) unsubscribe(ch chan []byte) {
 }
 
 func (b *Broker) ServeSSE(w http.ResponseWriter, r *http.Request) {
+	// Vercel Serverless tidak mendukung SSE long-lived connection (timeout 300s).
+	// HTTP 204 memberi sinyal ke browser EventSource agar berhenti auto-reconnect
+	// dan otomatis fallback ke mode POLLING yang sudah ada di frontend.
+	if os.Getenv("VERCEL") != "" {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+
 	flusher, ok := w.(http.Flusher)
 	if !ok {
 		http.Error(w, "streaming unsupported", http.StatusInternalServerError)
