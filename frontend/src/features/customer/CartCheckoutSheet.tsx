@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Banknote, Minus, Plus, QrCode, ShoppingBag, Trash2, UtensilsCrossed, X } from 'lucide-react';
+import { Banknote, Loader2, Minus, Plus, QrCode, ShoppingBag, Trash2, UtensilsCrossed, X } from 'lucide-react';
 import type { OrderView, StoreSettings, TableInfo } from '@/shared/types/api';
 import { apiRequest, ApiError } from '@/shared/api/client';
 import { formatRupiah, generateIdempotencyKey } from '@/shared/utils/format';
@@ -314,22 +314,25 @@ export function CartCheckoutSheet({
               Total final divalidasi ulang oleh server saat pesanan dibuat.
             </p>
           </div>
-
-          {errorMsg && (
-            <p role="alert" className="rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] px-3.5 py-2.5 text-xs font-medium text-[#991B1B]">
-              {errorMsg}
-            </p>
-          )}
         </div>
 
         {/* Footer CTA */}
         <div className="border-t border-[#E4D8C8] bg-[#FAF7F2] px-5 py-3.5">
+          {errorMsg && (
+            <p
+              role="alert"
+              className="mb-2.5 rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] px-3.5 py-2.5 text-xs font-medium text-[#991B1B]"
+            >
+              {errorMsg}
+            </p>
+          )}
           <button
             type="button"
             disabled={items.length === 0 || submitting}
             onClick={handleCheckout}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#B8502C] text-sm font-bold text-white transition-colors hover:bg-[#9A3F20] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#B8502C] text-sm font-bold text-white transition-colors hover:bg-[#9A3F20] disabled:cursor-not-allowed disabled:opacity-60"
           >
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitting ? 'Memproses Pesanan...' : `Pesan Sekarang • ${formatRupiah(totalEst)}`}
           </button>
         </div>

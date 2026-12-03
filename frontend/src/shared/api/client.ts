@@ -23,6 +23,23 @@ interface Envelope<T> {
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '';
 
+let activeActionRequests = 0;
+const actionListeners = new Set<(count: number) => void>();
+
+function notifyActionListeners() {
+  for (const listener of actionListeners) {
+    listener(activeActionRequests);
+  }
+}
+
+export function subscribeApiActions(listener: (count: number) => void): () => void {
+  actionListeners.add(listener);
+  listener(activeActionRequests);
+  return () => {
+    actionListeners.delete(listener);
+  };
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit & { idempotencyKey?: string } = {},
@@ -36,29 +53,41 @@ export async function apiRequest<T>(
     reqHeaders.set('Idempotency-Key', idempotencyKey);
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...rest,
-    headers: reqHeaders,
-    credentials: 'include',
-  });
+  const method = (rest.method ?? 'GET').toUpperCase();
+  const isAction = method !== 'GET' && method !== 'HEAD';
+  if (isAction) {
+    activeActionRequests += 1;
+    notifyActionListeners();
+  }
 
-  let payload: Envelope<T> = {};
   try {
-    payload = (await res.json()) as Envelope<T>;
-  } catch {
-    if (!res.ok) {
-      throw new ApiError(res.status, 'NETWORK_ERROR', 'Gagal memproses respons server.');
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...rest,
+      headers: reqHeaders,
+      credentials: 'include',
+    });
+
+    let payload: Envelope<T> = {};
+    try {
+      payload = (await res.json()) as Envelope<T>;
+    } catch {
+      throw new ApiError(res.status || 500, 'NETWORK_ERROR', 'Gagal memproses respons server.');
+    }
+
+    if (!res.ok || payload.error) {
+      throw new ApiError(
+        res.status,
+        payload.error?.code ?? 'REQUEST_FAILED',
+        payload.error?.message ?? 'Permintaan gagal diproses.',
+        payload.error?.details,
+      );
+    }
+
+    return payload.data as T;
+  } finally {
+    if (isAction) {
+      activeActionRequests = Math.max(0, activeActionRequests - 1);
+      notifyActionListeners();
     }
   }
-
-  if (!res.ok || payload.error) {
-    throw new ApiError(
-      res.status,
-      payload.error?.code ?? 'REQUEST_FAILED',
-      payload.error?.message ?? 'Permintaan gagal diproses.',
-      payload.error?.details,
-    );
-  }
-
-  return payload.data as T;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, Clock, QrCode, RefreshCw } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Clock, Loader2, QrCode, RefreshCw } from 'lucide-react';
 import { apiRequest, ApiError } from '@/shared/api/client';
 import type { OrderView } from '@/shared/types/api';
 import {
@@ -44,6 +44,10 @@ const STEPS = [
 
 export function OrderTrackPage() {
   const { orderToken = '' } = useParams<{ orderToken: string }>();
+  const location = useLocation();
+  const rawInitial = (location.state as { initialOrder?: OrderView } | null)?.initialOrder;
+  const initialOrder =
+    rawInitial && rawInitial.order_token === orderToken ? rawInitial : undefined;
   const queryClient = useQueryClient();
   const lastQRToken = sessionStorage.getItem('warkop_last_qr_token');
   const autoRequestedRef = useRef(false);
@@ -54,6 +58,8 @@ export function OrderTrackPage() {
     queryKey: ['track-order', orderToken],
     queryFn: () =>
       apiRequest<OrderView>(`/api/v1/public/orders/track/${encodeURIComponent(orderToken)}`),
+    initialData: initialOrder,
+    initialDataUpdatedAt: 0,
     staleTime: 0,
     refetchOnMount: 'always',
     refetchInterval: 6000,
@@ -114,24 +120,37 @@ export function OrderTrackPage() {
     }
   }, [query.data, payQuery.data, createQrisMut]);
 
-  if (query.isLoading) {
+  if (query.isPending && !query.isError) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-xl items-center justify-center px-6">
+      <div className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-2.5 px-6">
+        <Loader2 className="h-6 w-6 animate-spin text-[#B8502C]" />
         <p className="text-sm text-[#756458]">Memuat status pesanan...</p>
       </div>
     );
   }
 
   if (query.isError || !query.data) {
+    const isNotFound = query.error instanceof ApiError && query.error.status === 404;
     const msg =
       query.error instanceof ApiError
         ? query.error.message
-        : 'Pesanan tidak ditemukan atau tautan sudah tidak berlaku.';
+        : 'Gagal terhubung ke server. Periksa koneksi internet lalu coba lagi.';
     return (
       <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-6 text-center">
         <div className="rounded-2xl border border-[#E4D8C8] bg-[#FFFDF9] p-6">
-          <h1 className="text-lg font-bold text-[#2C1E16]">Pesanan Tidak Ditemukan</h1>
+          <h1 className="text-lg font-bold text-[#2C1E16]">
+            {isNotFound ? 'Pesanan Tidak Ditemukan' : 'Gagal Memuat Pesanan'}
+          </h1>
           <p className="mt-2 text-sm text-[#756458]">{msg}</p>
+          <button
+            type="button"
+            disabled={query.isFetching}
+            onClick={() => query.refetch()}
+            className="mt-4 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#B8502C] px-4 py-2 text-xs font-bold text-white hover:bg-[#9A3F20] disabled:opacity-60"
+          >
+            {query.isFetching && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {query.isFetching ? 'Memuat...' : 'Coba Lagi'}
+          </button>
         </div>
       </div>
     );
@@ -280,6 +299,7 @@ export function OrderTrackPage() {
                   duitkuEnv={payQuery.data?.duitku_env}
                   mockMode={payQuery.data?.mock_mode}
                   refreshing={query.isFetching || payQuery.isFetching}
+                  regenerating={createQrisMut.isPending}
                   onRefreshStatus={() => {
                     query.refetch();
                     payQuery.refetch();
@@ -305,9 +325,10 @@ export function OrderTrackPage() {
                     type="button"
                     disabled={createQrisMut.isPending}
                     onClick={() => createQrisMut.mutate()}
-                    className="mt-3 h-10 rounded-xl bg-[#B8502C] px-4 text-xs font-bold text-white hover:bg-[#9A3F20] disabled:opacity-50"
+                    className="mt-3 inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#B8502C] px-4 text-xs font-bold text-white hover:bg-[#9A3F20] disabled:opacity-50"
                   >
-                    Tampilkan QRIS
+                    {createQrisMut.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    {createQrisMut.isPending ? 'Menyiapkan QRIS...' : 'Tampilkan QRIS'}
                   </button>
                 </div>
               )}

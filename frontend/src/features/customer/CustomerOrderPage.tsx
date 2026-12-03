@@ -88,7 +88,9 @@ export function CustomerOrderPage() {
         created_at: order.created_at,
       });
       setSavedOrders(updated);
-      navigate(`/track/${encodeURIComponent(order.order_token)}`);
+      navigate(`/track/${encodeURIComponent(order.order_token)}`, {
+        state: { initialOrder: order },
+      });
     }
   }
 

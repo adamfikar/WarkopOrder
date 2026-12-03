@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Clock, ExternalLink, RefreshCw } from 'lucide-react';
+import { Clock, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 import { formatRupiah } from '@/shared/utils/format';
 
 interface QRCodeCardProps {
@@ -14,6 +14,7 @@ interface QRCodeCardProps {
   onRefreshStatus?: () => void;
   onRegenerate?: () => void;
   refreshing?: boolean;
+  regenerating?: boolean;
 }
 
 function getRemainingSeconds(iso: string): number {
@@ -31,6 +32,7 @@ export function QRCodeCard({
   onRefreshStatus,
   onRegenerate,
   refreshing,
+  regenerating,
 }: QRCodeCardProps) {
   const [dataUrl, setDataUrl] = useState<string>('');
   const [remSec, setRemSec] = useState<number>(() => getRemainingSeconds(expiresAt));
@@ -121,19 +123,21 @@ export function QRCodeCard({
             type="button"
             disabled={refreshing}
             onClick={onRefreshStatus}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#D8C9B6] bg-[#FFFDF9] px-3 text-xs font-bold text-[#2C1E16] hover:bg-[#F1E8DC]"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D8C9B6] bg-[#FFFDF9] px-3 text-xs font-bold text-[#2C1E16] hover:bg-[#F1E8DC] disabled:opacity-60"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            Cek Status
+            {refreshing ? 'Memeriksa...' : 'Cek Status'}
           </button>
         )}
         {expired && onRegenerate && (
           <button
             type="button"
+            disabled={regenerating}
             onClick={onRegenerate}
-            className="h-9 rounded-xl bg-[#B8502C] px-3.5 text-xs font-bold text-white hover:bg-[#9A3F20]"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#B8502C] px-3.5 text-xs font-bold text-white hover:bg-[#9A3F20] disabled:opacity-60"
           >
-            Buat QRIS Baru
+            {regenerating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {regenerating ? 'Membuat QRIS...' : 'Buat QRIS Baru'}
           </button>
         )}
       </div>

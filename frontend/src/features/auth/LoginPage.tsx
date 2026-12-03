@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Coffee, Lock, User } from 'lucide-react';
+import { Coffee, Loader2, Lock, User } from 'lucide-react';
 import { apiRequest, ApiError } from '@/shared/api/client';
 import type { LoginResponse } from '@/shared/types/api';
 
@@ -106,8 +106,9 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="h-11 w-full rounded-xl bg-[#2C1E16] text-sm font-bold text-white transition-colors hover:bg-[#3F2C21] disabled:opacity-50"
+            className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#2C1E16] text-sm font-bold text-white transition-colors hover:bg-[#3F2C21] disabled:opacity-60"
           >
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitting ? 'Memeriksa...' : 'Masuk'}
           </button>
         </form>

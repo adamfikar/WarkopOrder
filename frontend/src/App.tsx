@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ConnectionBanner } from '@/shared/ui/ConnectionBanner';
+import { GlobalLoadingBar } from '@/shared/ui/GlobalLoadingBar';
 import { LandingPage } from '@/features/home/LandingPage';
 import { CustomerOrderPage } from '@/features/customer/CustomerOrderPage';
 import { OrderTrackPage } from '@/features/customer/OrderTrackPage';
@@ -27,6 +28,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <GlobalLoadingBar />
         <ConnectionBanner />
         <Routes>
           <Route path="/" element={<LandingPage />} />
