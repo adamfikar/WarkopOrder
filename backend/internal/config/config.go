@@ -61,7 +61,7 @@ func Load() Config {
 
 	return Config{
 		AppEnv:                getEnv("APP_ENV", "development"),
-		HTTPPort:              getEnv("HTTP_PORT", "8080"),
+		HTTPPort:              getEnv("PORT", getEnv("HTTP_PORT", "8080")),
 		CORSAllowedOrigins:    origins,
 		DatabaseURL:           getEnv("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/warkoporder?sslmode=disable"),
 		SessionTTL:            time.Duration(getEnvInt("SESSION_TTL_HOURS", 12)) * time.Hour,
