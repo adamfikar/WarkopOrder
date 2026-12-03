@@ -65,6 +65,7 @@ export async function apiRequest<T>(
       ...rest,
       headers: reqHeaders,
       credentials: 'include',
+      cache: 'no-store',
     });
 
     let payload: Envelope<T> = {};
