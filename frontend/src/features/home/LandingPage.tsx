@@ -24,14 +24,12 @@ export function LandingPage() {
   const [selectedTable, setSelectedTable] = useState(PREVIEW_TABLES[0]);
   const [qrDataUrl, setQrDataUrl] = useState('');
 
-  const isDev = import.meta.env.DEV;
   const qrHost =
     window.location.origin.includes('localhost') || window.location.origin.includes('127.0.0.1')
       ? 'http://192.168.18.177:5173'
       : window.location.origin;
 
   useEffect(() => {
-    if (!isDev) return;
     let cancelled = false;
     QRCode.toDataURL(`${qrHost}/order/${selectedTable.token}`, {
       width: 220,
@@ -45,7 +43,7 @@ export function LandingPage() {
     return () => {
       cancelled = true;
     };
-  }, [isDev, qrHost, selectedTable]);
+  }, [qrHost, selectedTable]);
 
   const savedOrders = getSavedCustomerOrders();
   const outletName = storeQuery.data?.outlet_name || 'WarkopOrder';
@@ -95,9 +93,9 @@ export function LandingPage() {
           </div>
         )}
 
-        <div className={`mt-6 grid gap-5 ${isDev ? 'md:grid-cols-12' : ''}`}>
-          {/* Left: How to order + Saved orders */}
-          <div className={`space-y-4 ${isDev ? 'md:col-span-7' : ''}`}>
+        <div className="mt-6 grid gap-5 md:grid-cols-12">
+          {/* Left: How to order + Demo accounts + Saved orders */}
+          <div className="space-y-4 md:col-span-7">
             <section className="rounded-xl border border-[#E4D8C8] bg-[#FAF7F2] p-5">
               <div className="flex items-center gap-2 text-sm font-bold text-[#2C1E16]">
                 <QrCode className="h-4 w-4 text-[#B8502C]" />
@@ -128,6 +126,39 @@ export function LandingPage() {
                   </span>
                 </li>
               </ol>
+            </section>
+
+            {/* Temporary Demo Accounts Card */}
+            <section className="rounded-xl border border-[#E4D8C8] bg-[#FAF7F2] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#2C1E16]">
+                  <ShieldCheck className="h-4 w-4 text-[#B8502C]" />
+                  <span>Akun Demo Staf (Sementara)</span>
+                </div>
+                <Link
+                  to="/login"
+                  className="text-[11px] font-bold text-[#B8502C] hover:underline"
+                >
+                  Ke Login →
+                </Link>
+              </div>
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                {[
+                  { role: 'Owner', user: 'owner', pass: 'owner123' },
+                  { role: 'Kasir', user: 'kasir', pass: 'kasir123' },
+                  { role: 'Dapur', user: 'dapur', pass: 'dapur123' },
+                ].map((acc) => (
+                  <div
+                    key={acc.user}
+                    className="rounded-lg border border-[#E4D8C8] bg-[#FFFDF9] px-3 py-2 text-xs"
+                  >
+                    <p className="font-bold text-[#2C1E16]">{acc.role}</p>
+                    <p className="font-num mt-0.5 text-[11px] text-[#5C3D2E]">
+                      {acc.user} / {acc.pass}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </section>
 
             {savedOrders.length > 0 && (
@@ -162,47 +193,54 @@ export function LandingPage() {
             )}
           </div>
 
-          {/* Right: Clean QR Meja Card (auto-hidden in production build) */}
-          {isDev && (
-            <section className="flex flex-col items-center justify-between rounded-xl border border-[#E4D8C8] bg-[#FAF7F2] p-5 text-center md:col-span-5">
-              <div className="w-full">
-                <p className="text-xs font-bold text-[#2C1E16]">Scan QR Meja</p>
-                <div className="mt-2.5 grid grid-cols-3 gap-1 rounded-lg border border-[#E4D8C8] bg-[#FFFDF9] p-1">
-                  {PREVIEW_TABLES.map((t) => (
-                    <button
-                      key={t.token}
-                      type="button"
-                      onClick={() => setSelectedTable(t)}
-                      className={`h-7 cursor-pointer rounded-md text-[11px] font-bold transition-colors ${
-                        selectedTable.token === t.token
-                          ? 'bg-[#2C1E16] text-white'
-                          : 'text-[#5C3D2E] hover:bg-[#F1E8DC]'
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
+          {/* Right: Sample QR Meja Card (Temporary for Demo/Testing) */}
+          <section className="flex flex-col items-center justify-between rounded-xl border border-[#E4D8C8] bg-[#FAF7F2] p-5 text-center md:col-span-5">
+            <div className="w-full">
+              <p className="text-xs font-bold text-[#2C1E16]">Contoh QR Meja</p>
+              <div className="mt-2.5 grid grid-cols-3 gap-1 rounded-lg border border-[#E4D8C8] bg-[#FFFDF9] p-1">
+                {PREVIEW_TABLES.map((t) => (
+                  <button
+                    key={t.token}
+                    type="button"
+                    onClick={() => setSelectedTable(t)}
+                    className={`h-7 cursor-pointer rounded-md text-[11px] font-bold transition-colors ${
+                      selectedTable.token === t.token
+                        ? 'bg-[#2C1E16] text-white'
+                        : 'text-[#5C3D2E] hover:bg-[#F1E8DC]'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </div>
+            </div>
 
-              <div className="my-4 rounded-xl border border-[#E4D8C8] bg-[#FFFDF9] p-3">
-                {qrDataUrl && (
-                  <img
-                    src={qrDataUrl}
-                    alt={`QR ${selectedTable.name}`}
-                    className="h-44 w-44"
-                  />
-                )}
-              </div>
+            <div className="my-4 rounded-xl border border-[#E4D8C8] bg-[#FFFDF9] p-3">
+              {qrDataUrl && (
+                <img
+                  src={qrDataUrl}
+                  alt={`QR ${selectedTable.name}`}
+                  className="h-44 w-44"
+                />
+              )}
+            </div>
 
-              <div className="w-full">
+            <div className="w-full space-y-2">
+              <div>
                 <p className="text-xs font-bold text-[#2C1E16]">{selectedTable.name}</p>
                 <p className="mt-0.5 text-[11px] text-[#756458]">
-                  Arahkan kamera HP untuk memindai QR
+                  Scan pakai kamera HP atau buka langsung
                 </p>
               </div>
-            </section>
-          )}
+              <Link
+                to={`/order/${selectedTable.token}`}
+                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-[#D8C9B6] bg-[#FFFDF9] px-3 text-xs font-bold text-[#2C1E16] transition-colors hover:border-[#B8502C] hover:text-[#B8502C]"
+              >
+                Buka Menu {selectedTable.label}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </section>
         </div>
       </main>
     </div>

@@ -112,7 +112,34 @@ export function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 border-t border-[#EFE7DC] pt-4 text-center">
+        <div className="mt-5 rounded-xl border border-[#E4D8C8] bg-[#FAF7F2] p-3.5">
+          <p className="text-[11px] font-bold text-[#5C3D2E]">
+            Akun Demo (Sementara) — klik untuk isi otomatis:
+          </p>
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
+            {[
+              { label: 'Owner', user: 'owner', pass: 'owner123' },
+              { label: 'Kasir', user: 'kasir', pass: 'kasir123' },
+              { label: 'Dapur', user: 'dapur', pass: 'dapur123' },
+            ].map((acc) => (
+              <button
+                key={acc.user}
+                type="button"
+                onClick={() => {
+                  setUsername(acc.user);
+                  setPassword(acc.pass);
+                  setErrorMsg('');
+                }}
+                className="cursor-pointer rounded-lg border border-[#D8C9B6] bg-[#FFFDF9] px-2 py-1.5 text-left transition-colors hover:border-[#B8502C]"
+              >
+                <span className="block text-[11px] font-bold text-[#2C1E16]">{acc.label}</span>
+                <span className="font-num block text-[10px] text-[#756458]">{acc.user}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-5 border-t border-[#EFE7DC] pt-4 text-center">
           <Link to="/" className="text-xs font-semibold text-[#756458] hover:text-[#2C1E16]">
             Kembali ke Beranda
           </Link>
