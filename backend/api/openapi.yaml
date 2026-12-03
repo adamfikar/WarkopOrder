@@ -1,0 +1,247 @@
+openapi: 3.1.0
+info:
+  title: WarkopOrder POS & Inventory API
+  version: 1.0.0
+  description: >
+    REST API Modular Monolith (Go + PostgreSQL) untuk 1 bisnis / 1 outlet WarkopOrder:
+    Customer QR Ordering, POS Kasir, KDS Dapur, Duitku QRIS Integrity, Inventory & Stock Opname,
+    Cashier Shift / Daily Closing, dan Owner Reporting.
+servers:
+  - url: http://localhost:8080
+    description: Local Development
+
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      responses:
+        '200': { description: API hidup }
+  /readyz:
+    get:
+      summary: Readiness probe (cek koneksi PostgreSQL)
+      responses:
+        '200': { description: API dan database siap }
+        '503': { description: Database belum siap }
+
+  /api/v1/public/store:
+    get:
+      summary: Pengaturan outlet publik (nama, pajak, service charge, kebijakan)
+      responses:
+        '200': { description: OK }
+  /api/v1/public/menu:
+    get:
+      summary: Katalog kategori, menu, dan modifier aktif
+      responses:
+        '200': { description: OK }
+  /api/v1/public/qr/{token}:
+    get:
+      summary: Validasi QR token meja acak
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: QR valid }
+        '404': { description: QR tidak valid atau dicabut }
+  /api/v1/public/orders:
+    post:
+      summary: Buat pesanan pelanggan (wajib header Idempotency-Key)
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '201': { description: Pesanan dibuat dengan snapshot harga & reservasi stok }
+  /api/v1/public/orders/track/{orderToken}:
+    get:
+      summary: Lacak satu pesanan via order token
+      responses:
+        '200': { description: OK }
+  /api/v1/public/orders/track/{orderToken}/payments:
+    get:
+      summary: Ringkasan status pembayaran & QRIS order pelanggan
+      responses:
+        '200': { description: OK }
+  /api/v1/public/orders/track/{orderToken}/qris:
+    post:
+      summary: Buat QRIS dinamis Duitku untuk order pelanggan
+      responses:
+        '201': { description: QRIS dibuat }
+  /api/v1/webhooks/duitku:
+    post:
+      summary: Callback webhook Duitku (verifikasi MD5 & idempotent)
+      responses:
+        '200': { description: Callback diproses atau duplikat diakui }
+
+  /api/v1/auth/login:
+    post:
+      summary: Login staf/owner (Argon2id + HTTP-only cookie)
+      responses:
+        '200': { description: Login berhasil }
+  /api/v1/auth/me:
+    get:
+      summary: Profil & permissions staf aktif
+      responses:
+        '200': { description: OK }
+  /api/v1/auth/logout:
+    post:
+      summary: Revoke session staf aktif
+      responses:
+        '200': { description: Logout berhasil }
+
+  /api/v1/events/stream:
+    get:
+      summary: Server-Sent Events (SSE) realtime updates untuk staf
+      responses:
+        '200': { description: text/event-stream }
+
+  /api/v1/tables:
+    get:
+      summary: Daftar meja & sesi aktif (Cashier/Owner)
+      responses:
+        '200': { description: OK }
+  /api/v1/tables/{tableID}/status:
+    patch:
+      summary: Ubah status fisik meja (AVAILABLE/NEEDS_CLEANING/MAINTENANCE)
+      responses:
+        '200': { description: OK }
+  /api/v1/tables/{tableID}/close-session:
+    post:
+      summary: Tutup sesi meja (normal atau Owner force close)
+      responses:
+        '200': { description: OK }
+  /api/v1/tables/{tableID}/move-session:
+    post:
+      summary: Pindahkan sesi aktif ke meja kosong lain secara atomik
+      responses:
+        '200': { description: OK }
+
+  /api/v1/orders:
+    get:
+      summary: Daftar pesanan terbaru (Cashier/Owner)
+      responses:
+        '200': { description: OK }
+  /api/v1/orders/walk-in:
+    post:
+      summary: Buat pesanan walk-in dari Kasir POS
+      responses:
+        '201': { description: OK }
+  /api/v1/orders/{orderID}/confirm-cash:
+    post:
+      summary: Konfirmasi pembayaran tunai penuh atau split bill
+      responses:
+        '200': { description: OK }
+  /api/v1/orders/{orderID}/cancel:
+    post:
+      summary: Batalkan pesanan (item COOKING wajib Owner)
+      responses:
+        '200': { description: OK }
+  /api/v1/orders/{orderID}/qris:
+    post:
+      summary: Buat QRIS dinamis dari Kasir POS (mendukung split bill)
+      responses:
+        '201': { description: OK }
+  /api/v1/payments/review:
+    get:
+      summary: Daftar pembayaran REQUIRES_REVIEW / LATE_PAID
+      responses:
+        '200': { description: OK }
+  /api/v1/payments/review/{attemptID}/resolve:
+    post:
+      summary: Selesaikan review (ACCEPT_FULFILL atau MARK_FOR_REFUND)
+      responses:
+        '200': { description: OK }
+  /api/v1/orders/{orderID}/refunds:
+    post:
+      summary: Ajukan refund pembayaran
+      responses:
+        '201': { description: OK }
+  /api/v1/refunds/{refundID}/approve:
+    post:
+      summary: Persetujuan refund oleh Owner
+      responses:
+        '200': { description: OK }
+
+  /api/v1/kitchen/queue:
+    get:
+      summary: Antrean KDS dapur aktif (Kitchen/Owner)
+      responses:
+        '200': { description: OK }
+  /api/v1/kitchen/items/{itemID}/status:
+    patch:
+      summary: Transisi status item KDS (NEW->COOKING->READY->SERVED)
+      responses:
+        '200': { description: OK }
+
+  /api/v1/inventory/ingredients:
+    get:
+      summary: Daftar stok bahan baku (On Hand, Reserved, Available)
+      responses:
+        '200': { description: OK }
+  /api/v1/inventory/movements:
+    post:
+      summary: Catat RESTOCK, WASTE, atau ADJUSTMENT dengan konversi satuan
+      responses:
+        '200': { description: OK }
+  /api/v1/inventory/opnames:
+    get:
+      summary: Riwayat stock opname
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Buat stock opname baru
+      responses:
+        '201': { description: OK }
+  /api/v1/inventory/opnames/{opnameID}/approve:
+    post:
+      summary: Approval stock opname oleh Owner
+      responses:
+        '200': { description: OK }
+
+  /api/v1/cashier/shifts:
+    get:
+      summary: Shift aktif & riwayat closing
+      responses:
+        '200': { description: OK }
+  /api/v1/cashier/shifts/open:
+    post:
+      summary: Buka shift kasir dengan modal awal
+      responses:
+        '201': { description: OK }
+  /api/v1/cashier/shifts/movements:
+    post:
+      summary: Catat CASH_IN atau CASH_OUT
+      responses:
+        '200': { description: OK }
+  /api/v1/cashier/shifts/close:
+    post:
+      summary: Tutup shift / Daily Closing & hitung variance
+      responses:
+        '200': { description: OK }
+  /api/v1/cashier/expenses:
+    get:
+      summary: Daftar pengeluaran operasional
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Catat pengeluaran operasional
+      responses:
+        '201': { description: OK }
+
+  /api/v1/admin/dashboard:
+    get:
+      summary: Laporan penjualan, pembayaran, menu terlaris & audit log (Owner)
+      responses:
+        '200': { description: OK }
+  /api/v1/admin/settings:
+    put:
+      summary: Perbarui pengaturan outlet & pajak dinamis (Owner)
+      responses:
+        '200': { description: OK }
+  /api/v1/admin/menus/{menuID}:
+    patch:
+      summary: Ubah harga/ketersediaan menu dengan histori harga (Owner)
+      responses:
+        '200': { description: OK }

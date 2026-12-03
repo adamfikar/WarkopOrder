@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-warkop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_strong_password}
+      POSTGRES_DB: ${POSTGRES_DB:-warkoporder}
+      TZ: Asia/Jakarta
+    volumes:
+      - warkop_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-warkop} -d ${POSTGRES_DB:-warkoporder}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      HTTP_PORT: "8080"
+      DATABASE_URL: postgres://${POSTGRES_USER:-warkop}:${POSTGRES_PASSWORD:-change_me_strong_password}@postgres:5432/${POSTGRES_DB:-warkoporder}?sslmode=disable
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://warkop.example.com}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://warkop.example.com}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-https://warkop.example.com}
+      COOKIE_SECURE: "true"
+      DUITKU_ENV: ${DUITKU_ENV:-production}
+      DUITKU_MOCK_MODE: "false"
+      DUITKU_MERCHANT_CODE: ${DUITKU_MERCHANT_CODE}
+      DUITKU_API_KEY: ${DUITKU_API_KEY}
+      DUITKU_PAYMENT_METHOD: ${DUITKU_PAYMENT_METHOD:-SP}
+
+  web:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+
+volumes:
+  warkop_pgdata:

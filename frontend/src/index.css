@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #FAF7F2;
+  --color-card: #FFFDF9;
+  --color-crema: #F1E8DC;
+  --color-line: #E4D8C8;
+  --color-espresso: #2C1E16;
+  --color-roast: #5C3D2E;
+  --color-muted: #756458;
+  --color-terracotta: #B8502C;
+  --color-terracotta-dark: #9A3F20;
+  --color-matcha: #2E6F4E;
+  --color-amber-warm: #B87414;
+  --color-brick: #B42318;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-espresso);
+  }
+}
+
+.font-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native <dialog> bottom-sheet & modal polish */
+dialog.warkop-sheet {
+  margin: auto 0 0 0;
+  width: 100%;
+  max-width: 100%;
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+
+@media (min-width: 640px) {
+  dialog.warkop-sheet {
+    margin: auto;
+    max-width: 32rem;
+  }
+}
+
+dialog.warkop-sheet::backdrop {
+  background: rgba(36, 25, 19, 0.56);
+}
+
+/* Dashed receipt separator */
+.receipt-divider {
+  border-top: 1px dashed #D3C3AF;
+}
+
+/* Hide horizontal scrollbar on category strip while preserving scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

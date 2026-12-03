@@ -1,0 +1,22 @@
+-- Rollback Migration 000001
+DROP TABLE IF EXISTS idempotency_keys;
+DROP TABLE IF EXISTS audit_logs;
+DROP TABLE IF EXISTS order_status_logs;
+DROP TABLE IF EXISTS order_items_modifiers;
+DROP TABLE IF EXISTS order_items;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS menu_modifier_groups;
+DROP TABLE IF EXISTS modifier_options;
+DROP TABLE IF EXISTS modifier_groups;
+DROP TABLE IF EXISTS menu_price_history;
+DROP TABLE IF EXISTS menus;
+DROP TABLE IF EXISTS menu_categories;
+DROP TABLE IF EXISTS table_sessions;
+DROP TABLE IF EXISTS qr_tokens;
+DROP TABLE IF EXISTS tables;
+DROP TABLE IF EXISTS auth_sessions;
+DROP TABLE IF EXISTS user_profiles;
+DROP TABLE IF EXISTS role_permissions;
+DROP TABLE IF EXISTS permissions;
+DROP TABLE IF EXISTS roles;
+DROP TABLE IF EXISTS store_settings;

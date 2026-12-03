@@ -1,0 +1,10 @@
+{
+  "name": "WarkopOrder POS & Ordering",
+  "short_name": "WarkopOrder",
+  "description": "Aplikasi pemesanan QR, kasir POS, KDS dapur, dan inventory warkop.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#2C1E16",
+  "lang": "id"
+}
